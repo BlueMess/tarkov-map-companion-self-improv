@@ -121,8 +121,14 @@ public static partial class FetchWiki
                 (unmatched.Count > 0 ? $", unmatched: {string.Join(", ", unmatched.Take(6))}" : ""));
         }
 
-        ExtractNotesStore.Save(document, output);
+        // Serialize in a stable order: the catalog sorts maps by DisplayName, which is spelled in
+        // the UI language, so a refresh run under Chinese (CJK code-point order) rewrote every
+        // line of the file with no content change. Normalized names are always English.
+        document.Maps = document.Maps
+            .OrderBy(pair => pair.Key, StringComparer.Ordinal)
+            .ToDictionary(pair => pair.Key, pair => pair.Value);
 
+        ExtractNotesStore.Save(document, output);
         Console.WriteLine();
         Console.WriteLine($"{totalNotes} extracts, {totalConditional} of them conditional");
         Console.WriteLine($"wrote {Path.GetFullPath(output)}");
@@ -288,14 +294,24 @@ public static partial class FetchWiki
             return null;
         }
 
-        var name = Clean(Column("name") ?? "");
+        // The wiki sometimes puts a caveat inside the name cell ("Smugglers' Tunnel\nNote: This
+        // extraction does currently not work."). Key() keeps letters and digits only, so leaving
+        // the second line there would stop the note matching its extract; the caveat becomes the
+        // requirement instead, which is where it reads as intended.
+        var nameLines = Clean(Column("name") ?? "")
+            .Split('\n', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries);
+        var name = nameLines.FirstOrDefault() ?? "";
         if (string.IsNullOrWhiteSpace(name))
             return null;
+
+        var nameCaveat = string.Join(" ", nameLines.Skip(1));
 
         var availabilityRaw = Column("always available") ?? Column("always") ?? "";
         var (alwaysAvailable, availability) = ParseAvailability(availabilityRaw);
 
         var requirement = Condense(Clean(Column("requirements") ?? Column("requirement") ?? ""));
+        if (!string.IsNullOrWhiteSpace(nameCaveat))
+            requirement = string.IsNullOrWhiteSpace(requirement) ? nameCaveat : $"{requirement} {nameCaveat}";
 
         return new ExtractNote
         {
