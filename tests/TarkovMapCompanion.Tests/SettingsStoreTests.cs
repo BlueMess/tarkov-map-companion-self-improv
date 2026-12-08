@@ -248,4 +248,20 @@ public sealed class SettingsStoreTests : IDisposable
         Assert.NotNull(settings.AutoFloorSwitch);
         Assert.Empty(settings.AutoFloorSwitch);
     }
+
+    /// <summary>
+    /// A denied settings write must never close the app from inside a UI event handler. The
+    /// ground-floor checkbox did exactly that: File.WriteAllText(settings.json.tmp) threw
+    /// UnauthorizedAccessException and Avalonia let it escape the click handler.
+    /// </summary>
+    [Fact]
+    public void Save_WhenTheSettingsPathCannotBeWritten_DoesNotThrow()
+    {
+        // A directory at the settings path fails both the atomic replace and the direct write.
+        Directory.CreateDirectory(_path);
+
+        var store = new SettingsStore(_path);
+
+        Assert.Null(Record.Exception(() => store.Save(new AppSettings())));
+    }
 }

@@ -71,19 +71,44 @@ public sealed class SettingsStore
 
         lock (_writeLock)
         {
-            Directory.CreateDirectory(System.IO.Path.GetDirectoryName(_path)!);
-
             var temp = _path + ".tmp";
-            File.WriteAllText(temp, json);
+            try
+            {
+                Directory.CreateDirectory(System.IO.Path.GetDirectoryName(_path)!);
+                File.WriteAllText(temp, json);
 
-            if (File.Exists(_path))
-            {
-                // Replace is atomic on NTFS and keeps the original if the swap fails.
-                File.Replace(temp, _path, destinationBackupFileName: null, ignoreMetadataErrors: true);
+                if (File.Exists(_path))
+                {
+                    // Replace is atomic on NTFS and keeps the original if the swap fails.
+                    File.Replace(temp, _path, destinationBackupFileName: null, ignoreMetadataErrors: true);
+                }
+                else
+                {
+                    File.Move(temp, _path);
+                }
+                return;
             }
-            else
+            catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or System.Security.SecurityException)
             {
-                File.Move(temp, _path);
+                // A settings write must never take the app down: every preference change calls
+                // Save from a UI event handler, and one denied temp file used to close the window
+                // with no explanation. Try a plain write, then keep running with the values in
+                // memory if even that is refused.
+                TarkovMapCompanion.Diagnostics.Log.Warn(
+                    $"settings: atomic save failed ({ex.GetType().Name}: {ex.Message}); trying a direct write");
+
+                try { if (File.Exists(temp)) File.Delete(temp); }
+                catch { /* best effort: a leftover temp file is harmless */ }
+
+                try
+                {
+                    File.WriteAllText(_path, json);
+                }
+                catch (Exception direct) when (direct is IOException or UnauthorizedAccessException or System.Security.SecurityException)
+                {
+                    TarkovMapCompanion.Diagnostics.Log.Warn(
+                        $"settings: could not save preferences ({direct.GetType().Name}: {direct.Message}); continuing in memory");
+                }
             }
         }
     }
