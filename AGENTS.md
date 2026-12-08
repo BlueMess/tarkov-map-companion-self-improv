@@ -134,6 +134,20 @@ The fork's first release is **v0.13.0** (2026-10-19, `7f14ad8`), published by Gi
 Actions are enabled for this repo now — see the trap below, because that was not true when the
 first tag was pushed.
 
+**The vendored map data was refreshed on 2026-12-08 for v0.16.0.** `mapdata.json.gz` now carries
+19 maps: the two infected event variants (`infected-factory`, `infected-lab`) are data-only and are
+still **not drawn**, because `MapVariantJson` has no `altMaps` and no `MapDefinition` exists for
+them — do not "fix" that by adding definitions without a geometry source. `MapNameIds` maps
+`factory_event`/`laboratory_event` onto their base maps so a screenshot taken in an event raid still
+resolves. `maps.json` gained bounded extents on streets' 2nd Floor (accountant building) and
+Underground (center parking, concordia), which do take effect; `extract-notes.json` kept 119 notes,
+with the interchange Smugglers' Tunnel entry now carrying its "does currently not work" caveat in
+`requirement`. Regenerating notes has two rules now baked into `--fetch-wiki`: maps are saved in
+ordinal key order (the catalogue sorts by *localized* display name, so Chinese ordering churned 572
+lines for nothing), and a caveat written inside the wiki's name cell is moved to `requirement`,
+because `ExtractNotesStore.Key` keeps only letters and digits and the note would otherwise stop
+matching its extract.
+
 The UI language defaults to Simplified Chinese, set in three places that must move together —
 `AppSettings.Language`, the `Normalize()` fallback for a hand-edited file, and the `Localizer`
 static initializer. An existing `settings.json` that names a language keeps it, so only new installs

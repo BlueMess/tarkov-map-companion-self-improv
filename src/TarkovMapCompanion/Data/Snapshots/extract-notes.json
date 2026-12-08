@@ -1,5 +1,5 @@
 {
-  "fetchedAt": "2026-10-12T06:26:56.9104142+00:00",
+  "fetchedAt": "2026-12-08T04:36:33.4072244+00:00",
   "maps": {
     "customs": [
       {
@@ -348,7 +348,7 @@
         "alwaysAvailable": true,
         "availability": null,
         "singleUse": false,
-        "requirement": "Interchange underground utility plan",
+        "requirement": "Interchange underground utility plan Note: This extraction does currently not work.",
         "requirementZh": null,
         "availabilityZh": null
       }

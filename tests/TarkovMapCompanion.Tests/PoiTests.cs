@@ -140,9 +140,11 @@ public sealed class PoiTests : IDisposable
         Assert.Equal("十字路口", crossroads.NameZh);
 
         // The reverse case: here the pmc sibling is the untranslated one and the scav sibling
-        // carries the translation, so the merge must still pick the translated name.
+        // carries the translation, so the merge must still pick the translated name. Upstream
+        // corrected the Chinese on the 2026-12-08 refresh (it used to say 通往军事基地的铁路,
+        // "to the military base", which is the wrong landmark for this exit).
         var railroad = extracts.Single(e => e.Name == "Railroad to Reserve");
-        Assert.Equal("通往军事基地的铁路", railroad.NameZh);
+        Assert.Equal("通往储备站的铁路", railroad.NameZh);
 
         // ZB-1011 is a code the game shows verbatim, but the Chinese table translates its scav half
         // to 工厂远角. A code stays a code: the merged row must not carry that translation, so the

@@ -19,8 +19,9 @@ namespace TarkovMapCompanion.Maps;
 /// </para>
 /// <para>
 /// Variants fold onto the map that is actually shipped. Night Factory, Ground Zero's level-gated and
-/// tutorial versions and the dark Lab are separate tarkov.dev maps but the same geometry, so their
-/// markers belong on the base map rather than on nothing.
+/// tutorial versions, the dark Lab and the December 2026 infected event variants of Factory and the
+/// Lab are separate tarkov.dev maps but the same geometry, so they belong on the base map rather
+/// than on nothing.
 /// </para>
 /// </remarks>
 public static class MapNameIds
@@ -36,6 +37,9 @@ public static class MapNameIds
     {
         ["factory4_day"] = "factory",
         ["factory4_night"] = "factory",
+        // Event variant (2026-12 "Infected Factory"): tarkov.dev's maps.json lists it under
+        // factory's altMaps, i.e. the same geometry, and the payload ships no extracts of its own.
+        ["factory_event"] = "factory",
         ["bigmap"] = "customs",
         ["Woods"] = "woods",
         ["Lighthouse"] = "lighthouse",
@@ -45,6 +49,8 @@ public static class MapNameIds
         ["TarkovStreets"] = "streets-of-tarkov",
         ["laboratory"] = "the-lab",
         ["laboratory_dark"] = "the-lab",
+        // Event variant ("Infected Lab"), same arrangement: listed in the-lab's altMaps.
+        ["laboratory_event"] = "the-lab",
         ["Sandbox"] = "ground-zero",
         ["Sandbox_high"] = "ground-zero",
         ["Sandbox_start"] = "ground-zero",
